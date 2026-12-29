@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/015eff0a-51cc-449b-afa2-a86dda7dd1e7
 
 [<img src="examples/embodied_go2/go2-web.webp" width="640" alt="Go2 in House 186 with AmphionLive voice controls and a MuJoCo motion panel">](examples/embodied_go2/README.md)
 
-[Run the interactive MuJoCo simulator](examples/embodied_go2/README.md)
+[Deploy the MuJoCo simulator](examples/embodied_go2/README.md#deploy-the-web-simulator)
 
 </div>
 

@@ -24,7 +24,7 @@ AmphionLive 是 [Amphion][amphion-link]（开源音频、音乐与语音生成�
 
 [<img src="examples/embodied_go2/go2-web.webp" width="640" alt="住宅 186 中的宇树 Go2，左侧为 Amphion Live 语音面板，右侧为仿真运动控制面板">](examples/embodied_go2/README.md)
 
-[运行 MuJoCo 网页联合仿真器](examples/embodied_go2/README.md)
+[查看 MuJoCo 网页仿真器部署步骤](examples/embodied_go2/README.md#deploy-the-web-simulator)
 
 </div>
 

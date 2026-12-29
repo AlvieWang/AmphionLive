@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
+const port = Number(process.env.GO2_PORT);
+assert.ok(Number.isInteger(port) && port > 0 && port <= 65535,
+  'Set GO2_PORT to the port printed by the web server');
+
 const browser = await chromium.launch({
   ...(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}),
   args: ['--enable-unsafe-swiftshader'],
@@ -18,7 +22,7 @@ try {
   });
   const sockets = [];
   page.on('websocket', socket => sockets.push(socket.url()));
-  await page.goto('http://127.0.0.1:' + (process.env.GO2_PORT || '15181'));
+  await page.goto('http://127.0.0.1:' + port);
   await page.waitForSelector('#go2-voice, #startup-error', {timeout: 120000});
   assert.equal(
     await page.locator('#startup-error').count(),

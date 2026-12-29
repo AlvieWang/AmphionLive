@@ -10,7 +10,7 @@ shows motion controls and simulation timing.
 *House 186 with voice disconnected. The screenshot shows the original XVF3800
 setup. The version here also offers a default microphone and WAV input.*
 
-## Run the web simulator
+## Deploy the web simulator
 
 Use Git, Bash, Node.js 22 with npm, Python 3.11+ and a WebGL 2 browser.
 Start in a checkout of AmphionLive. The gateway reuses the
@@ -26,7 +26,10 @@ bash prepare.sh
 python voice/server.py
 ```
 
-Open [the local simulator](http://127.0.0.1:15181/). It starts in 住宅 186
+The server listens only on loopback and prints the port assigned by the OS.
+For a fixed port, pass `--port` with an available port of your choice.
+
+The simulator starts in 住宅 186
 with the physical bridge disabled. The panels are in Chinese. Use W/S to move,
 A/D to turn, Q/E to sidestep and Space to stop. These controls work without a
 speech model. Inspect pose and timing via `window.go2.state()`.
@@ -46,14 +49,15 @@ To rebuild after editing the web modules, stop the server and move
    `CKPT` set, start the model with its built-in captions enabled.
 
    ```bash
-   python -m amphionlive1.server --checkpoint "$CKPT" --user-asr --no-idle-pause --port 8765
+   python -m amphionlive1.server --checkpoint "$CKPT" --user-asr --no-idle-pause
    ```
 
 2. Wait for the listening message. For a remote model use the SSH tunnel
-   in the quickstart. The gateway connects to `ws://127.0.0.1:8765` by
-   default. To change the endpoint, restart `python voice/server.py` with
-   `--server` and a trusted WebSocket URL. The web server only binds to
-   loopback. One browser at a time can use the model.
+   in the quickstart. The gateway uses the model server's default local port.
+   For a custom deployment, set `AMPHION_SERVER` to your trusted WebSocket
+   endpoint and restart the gateway with
+   `python voice/server.py --server "$AMPHION_SERVER"`.
+   One browser at a time can use the model.
 3. Choose **系统默认麦克风** (default) or **XVF3800** (requires the
    BRIDGE I2S Slave 16k device). Click **开启麦克风** and grant permission.
    Wait for **已连接 · 持续监听**. Audio streams to the configured model.
@@ -101,7 +105,8 @@ python -m unittest discover -s voice
 
 With the web server running, the optional browser smoke test uses Playwright
 from the simulator lockfile. Use `CHROME_PATH` for an existing local Chrome or
-install the matching Chromium first.
+install the matching Chromium first. In the test shell, export `GO2_PORT`
+with the port printed by the web server.
 
 ```bash
 (cd .runtime && npx playwright install chromium && node tests/go2-browser.mjs)

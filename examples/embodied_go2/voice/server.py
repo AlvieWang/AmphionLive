@@ -28,46 +28,43 @@ def asset(path):
     return file
 
 
-def request_handler(port):
+async def request_handler(connection, request):
+    port = connection.local_address[1]
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    host = request.headers.get("Host")
+    if host not in hosts:
+        return connection.respond(HTTPStatus.FORBIDDEN, "Invalid host")
+    url = urlsplit(request.path)
+    if request.path == "/go2-voice":
+        if request.headers.get("Origin") != f"http://{host}":
+            return connection.respond(HTTPStatus.FORBIDDEN, "Invalid origin")
+        if request.headers.get("Upgrade", "").lower() != "websocket":
+            return connection.respond(HTTPStatus.BAD_REQUEST, "WebSocket required")
+        return None
+    if url.path == "/assets/favicon.png":
+        # The pinned page declares an icon that isn't shipped upstream.
+        return connection.respond(HTTPStatus.NO_CONTENT, "")
+    file = asset(url.path)
+    if file is None:
+        return connection.respond(HTTPStatus.NOT_FOUND, "Not found")
+    if file == ROOT / "index.html":
+        query = parse_qs(url.query, keep_blank_values=True)
+        if query.get("bridge") != ["off"] or "backend" in query or query.get("robot") != ["go2"]:
+            response = connection.respond(HTTPStatus.FOUND, "Open the browser simulation")
+            response.headers["Location"] = HOME
+            return response
 
-    async def route(connection, request):
-        host = request.headers.get("Host")
-        if host not in hosts:
-            return connection.respond(HTTPStatus.FORBIDDEN, "Invalid host")
-        url = urlsplit(request.path)
-        if request.path == "/go2-voice":
-            if request.headers.get("Origin") != f"http://{host}":
-                return connection.respond(HTTPStatus.FORBIDDEN, "Invalid origin")
-            if request.headers.get("Upgrade", "").lower() != "websocket":
-                return connection.respond(HTTPStatus.BAD_REQUEST, "WebSocket required")
-            return None
-        if url.path == "/assets/favicon.png":
-            # The pinned page declares an icon that isn't shipped upstream.
-            return connection.respond(HTTPStatus.NO_CONTENT, "")
-        file = asset(url.path)
-        if file is None:
-            return connection.respond(HTTPStatus.NOT_FOUND, "Not found")
-        if file == ROOT / "index.html":
-            query = parse_qs(url.query, keep_blank_values=True)
-            if query.get("bridge") != ["off"] or "backend" in query or query.get("robot") != ["go2"]:
-                response = connection.respond(HTTPStatus.FOUND, "Open the browser simulation")
-                response.headers["Location"] = HOME
-                return response
-
-        data = await asyncio.to_thread(file.read_bytes)
-        mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
-        response = connection.respond(HTTPStatus.OK, "")
-        response.body = data
-        for key, value in (("Content-Type", mime), ("Content-Length", str(len(data)))):
-            del response.headers[key]
-            response.headers[key] = value
-        response.headers["Cache-Control"] = "no-cache"
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
-        return response
-
-    return route
+    data = await asyncio.to_thread(file.read_bytes)
+    mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
+    response = connection.respond(HTTPStatus.OK, "")
+    response.body = data
+    for key, value in (("Content-Type", mime), ("Content-Length", str(len(data)))):
+        del response.headers[key]
+        response.headers[key] = value
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
+    return response
 
 
 async def serve(port, model):
@@ -75,15 +72,16 @@ async def serve(port, model):
         raise SystemExit("Missing web runtime. Run bash prepare.sh first.")
     async with websockets.serve(
         lambda client: handle(client, model), "127.0.0.1", port,
-        process_request=request_handler(port), compression=None, max_size=8192, close_timeout=1,
-    ):
-        print(f"Go2 simulation only: http://127.0.0.1:{port}/", flush=True)
+        process_request=request_handler, compression=None, max_size=8192, close_timeout=1,
+    ) as site:
+        bound_port = site.sockets[0].getsockname()[1]
+        print(f"Go2 simulation listening on local port {bound_port}", flush=True)
         await asyncio.Future()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=15181)
+    parser.add_argument("--port", type=int, default=0, help="Local web port (default: automatically assigned)")
     parser.add_argument("--server", default="ws://127.0.0.1:8765")
     args = parser.parse_args()
     try:

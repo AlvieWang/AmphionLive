@@ -28,10 +28,9 @@ class WebServerTests(IsolatedAsyncioTestCase):
         async def connected(ws):
             await ws.send('connected')
 
-        async def route(ws, request):
-            return await server.request_handler(self.port)(ws, request)
-
-        self.site = await websockets.serve(connected, '127.0.0.1', 0, process_request=route)
+        self.site = await websockets.serve(
+            connected, '127.0.0.1', 0, process_request=server.request_handler
+        )
         self.addAsyncCleanup(self.site.wait_closed)
         self.addCleanup(self.site.close)
         self.port = self.site.sockets[0].getsockname()[1]
@@ -54,6 +53,12 @@ class WebServerTests(IsolatedAsyncioTestCase):
         self.assertTrue((await self.get('/src/demo.js?v=1')).endswith(b'export default 1'))
         for path in ['/secret', '/.git/config', '/src/%2e%2e/secret', '/src/.hidden']:
             self.assertIn(b'404 Not Found', await self.get(path))
+
+    async def test_host_must_match_bound_port(self):
+        self.host = 'localhost:0'
+        self.assertIn(b'403 Forbidden', await self.get(server.HOME))
+        self.host = f'localhost:{self.port}'
+        self.assertTrue((await self.get(server.HOME)).endswith(b'go2'))
 
     async def test_same_origin_only(self):
         url = f'ws://{self.host}/go2-voice'
