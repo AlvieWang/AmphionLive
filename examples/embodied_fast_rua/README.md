@@ -6,11 +6,12 @@ The console shows what AmphionLive heard, what it delegated and how the arm
 moved. Watch the scene and wrist cameras side by side to inspect the
 gripper during a stop.
 
-[![The arm on hold during a spoken correction, with both camera views, captions and the active goal](console.png)](#deploy-the-console)
+[![The simulated arm pauses on a spoken correction, switches from the cabinet to the black bowl and brings it to the plate](target-switch.gif)](#deploy-the-console)
 
-*Earlier prototype run with scripted speech. The partial caption has changed,
-but the active goal still points to the cabinet. The arm is waiting for a new
-delegation. The numbers in this screenshot describe one run.*
+*Condensed replay of an earlier prototype run with scripted speech. The arm
+pauses at step 48 and replans from the current pose. LIBERO-PRO reports
+success at step 191. The controller flagged a possible slip at step 182,
+and the episode ended before release could be verified.*
 
 ## Deploy the console
 
