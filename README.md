@@ -27,11 +27,11 @@ Unmute the video below to hear the demo.
 
 https://github.com/user-attachments/assets/015eff0a-51cc-449b-afa2-a86dda7dd1e7
 
-**Go2 in MuJoCo** · “Turn right.” → “Actually, turn left.”
+**AmphionLive × Unitree Go2** · “Turn right.” → “Actually, turn left.”
 
-[<img src="examples/embodied_go2/go2-web.webp" width="640" alt="Go2 web prototype with the Amphion Live voice panel on the left and simulation controls on the right">](examples/embodied_go2/README.md)
+[<img src="examples/embodied_go2/go2-web.webp" width="640" alt="Go2 in House 186 with AmphionLive voice controls and a MuJoCo motion panel">](examples/embodied_go2/README.md)
 
-Web prototype preview · [Run the Python demo](examples/embodied_go2/README.md)
+[Run the interactive MuJoCo simulator](examples/embodied_go2/README.md)
 
 </div>
 
@@ -257,7 +257,7 @@ Details: [architecture overview](docs/architecture/overview.md).
 - **[Trio Engine](https://github.com/triody-ai/trio-engine/blob/main/docs/cookbook/amphionlive.md)** — Serve multiple concurrent AmphionLive 1.0 9B voice calls on a single NVIDIA GPU.
 - **[AmphionLive Browser](https://github.com/AmphionTeam/amphionLive-browser)** — A Chrome extension that uses AmphionLive for full-duplex voice conversations and lets you operate the current page by voice.
 - **[Embodied Full-Duplex Voice Bridge (`Fast-RUA`)](examples/embodied_fast_rua/README.md)**: Interruptible open-mic 3D robot manipulation pairing AmphionLive-1.0 (`80 ms` delegation and streaming partial-ASR safety stop) with [Fast-RUA](https://github.com/roboterax/Fast-RUA) (`Qwen3.8-27B` + `DFlash2` + `SAM3`) in `LIBERO-PRO`.
-- **[Go2 voice control in MuJoCo](examples/embodied_go2/README.md)** streams speech to AmphionLive-1.0. Interrupt a turn and set a new heading from the simulated robot’s measured pose.
+- **[AmphionLive × Unitree Go2](examples/embodied_go2/README.md)** — Talk to a simulated Go2 in your browser. Interrupt a turn, change direction or adjust speed while the robot moves.
 
 Built a research project or integration on AmphionLive? Share it as a standalone example in
 `examples/<project>/`. In the same pull request, add a short entry here linking to your example and,

@@ -1,3 +1,6 @@
 __pycache__/
 *.wav
 .venv/
+.runtime/
+.build-*/
+*.pcm

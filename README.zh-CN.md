@@ -20,11 +20,11 @@
 AmphionLive 是 [Amphion][amphion-link]（开源音频、音乐与语音生成工具包）的一部分。
 -->
 
-**Go2 语音控制仿真** · “向右转。” → “不对，改成向左转。”
+**AmphionLive × 宇树 Go2** · “向右转。” → “不对，改成向左转。”
 
-[<img src="examples/embodied_go2/go2-web.webp" width="640" alt="Go2 网页原型，左侧为 Amphion Live 语音面板，中间为 MuJoCo 仿真，右侧为运动控制面板">](examples/embodied_go2/README.md)
+[<img src="examples/embodied_go2/go2-web.webp" width="640" alt="住宅 186 中的宇树 Go2，左侧为 Amphion Live 语音面板，右侧为仿真运动控制面板">](examples/embodied_go2/README.md)
 
-网页原型预览 · [运行 Python 示例](examples/embodied_go2/README.md)
+[运行 MuJoCo 网页联合仿真器](examples/embodied_go2/README.md)
 
 </div>
 
@@ -244,7 +244,7 @@ pnpm audio:package          # 为本机构建音频引擎
 - **[Trio Engine](https://github.com/triody-ai/trio-engine/blob/main/docs/cookbook/amphionlive.md)**：在单张 NVIDIA GPU 上并发处理多路 AmphionLive 1.0 9B 语音通话。
 - **[AmphionLive Browser](https://github.com/AmphionTeam/amphionLive-browser)**：使用 AmphionLive 进行全双工语音对话的 Chrome 扩展，支持用语音操作当前网页。
 - **[具身全双工语音操控桥接（`Fast-RUA`）](examples/embodied_fast_rua/README.md)**：将 AmphionLive-1.0（`80 ms` 全双工语音委派与流式局部 ASR 紧急制动）接入 [Fast-RUA](https://github.com/roboterax/Fast-RUA)（`Qwen3.8-27B` + `DFlash2` + `SAM3`），在 `LIBERO-PRO` 中实现可随时语音打断、空中换标与夹持锁爪急停的 3D 机械臂操控。
-- **[Go2 语音控制仿真](examples/embodied_go2/README.md)** 将语音流发送给 AmphionLive-1.0，在 MuJoCo 中打断机器狗的转向，再根据当前实测朝向修改动作。
+- **[AmphionLive × 宇树 Go2](examples/embodied_go2/README.md)** 在浏览器中用语音控制 MuJoCo 机器狗，运动时可以随时打断、调速和改向。
 
 欢迎在 `examples/<project>/` 下分享基于 AmphionLive 的独立研究项目或集成示例。请在同一个 PR 中为本节添加一段简介，附上示例链接和论文链接（如有）。[研究指南](docs/research/README.md)还介绍了如何改进 Harness 和模型。
 

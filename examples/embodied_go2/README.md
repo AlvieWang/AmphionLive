@@ -1,111 +1,133 @@
-# Interrupt and redirect a Go2 in MuJoCo
+# AmphionLive × Unitree Go2
 
-Start a right turn, interrupt it, then turn left from the heading the robot
-actually reached. This standalone Python example connects AmphionLive-1.0
-delegation to a local [Go2 simulator](https://github.com/syswonder/robot-unitree-go2-mujoco).
-It has no hardware interface. Maintained by [@AlvieWang](https://github.com/AlvieWang).
+Talk to a Go2 running in MuJoCo in your browser. Say **“向右转”** (turn right),
+then **“不对，改成向左转”** (actually, turn left) while it moves. Watch the
+voice panel on the left and the simulated robot in the middle. The right panel
+shows motion controls and simulation timing.
 
-![Go2 in a room between the Amphion Live voice panel and the MuJoCo controls](go2-web.webp)
+![Go2 in House 186 between the Amphion Live voice and MuJoCo control panels](go2-web.webp)
 
-*Web prototype shown idle, before the voice session connects.* Try “向右转”
-(turn right), then “不对，改成向左转” (actually, turn left). The Python
-example below demonstrates the correction using a scripted run or streamed
-speech. The browser panels, microphone controls and room scene are separate
-from this example.
+*House 186 with voice disconnected. The screenshot shows the original XVF3800
+setup. The version here also offers a default microphone and WAV input.*
 
-## Run the physics example
+## Run the web simulator
 
-Use Python 3.11 and Git. Run from this directory. The simulator checkout supplies
-the robot, meshes, native controller and its bundled MoE Rough ONNX policy.
-The client runs on CPU. Keep it separate from the speech server environment.
+Use Git, Bash, Node.js 22 with npm, Python 3.11+ and a WebGL 2 browser.
+Start in a checkout of AmphionLive. The gateway reuses the
+[Fast-RUA delegation helper](../embodied_fast_rua/duplex_fastrua_bridge.py).
+No arm model or robot hardware is needed.
 
 ```bash
-python3.11 -m venv .venv
+cd examples/embodied_go2
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-SIM="$PWD/.venv/go2-sim"
-git init "$SIM"
-git -C "$SIM" fetch --depth=1 https://github.com/syswonder/robot-unitree-go2-mujoco.git 6b6fd9af5f3e6293ff15eb5ca61b4df3730199d3
-git -C "$SIM" checkout --detach FETCH_HEAD
-python go2.py --sim-root "$SIM" --demo
+python -m pip install -r voice/requirements.txt
+bash prepare.sh
+python voice/server.py
 ```
 
-Look for `script: right`, `script: pause`, `script: left`, then `reached`.
-Each row includes x and y in metres and yaw in degrees. Add `--viewer`
-on a graphical desktop to watch the run (use `mjpython` on macOS).
-The headless path is enough to inspect the trajectory.
+Open [the local simulator](http://127.0.0.1:15181/). It starts in 住宅 186
+with the physical bridge disabled. The panels are in Chinese. Use W/S to move,
+A/D to turn, Q/E to sidestep and Space to stop. These controls work without a
+speech model. Inspect pose and timing via `window.go2.state()`.
 
-![Measured yaw during the scripted right turn, pause and left turn](heading.svg)
+[prepare.sh](prepare.sh) checks out the [pinned Go2 simulator](https://github.com/syswonder/robot-unitree-go2-mujoco/tree/6b6fd9af5f3e6293ff15eb5ca61b4df3730199d3)
+under `.runtime/`, applies [the integration patch](web.patch), copies the
+[web modules](web/src) and installs dependencies from the upstream lockfile.
+It downloads the scene assets, Go2 meshes and MoE Rough policy once.
+To use a local Git clone, set `GO2_UPSTREAM` to its path before preparing.
+To rebuild after editing the web modules, stop the server and move
+`.runtime` aside first. The original checkout stays unchanged.
 
-One headless `--demo` run with scripted inputs. The left turn started at
-−46.2° and ended at +42.4°. The curve plots the base orientation in MuJoCo.
-The timestamps measure elapsed time in the demo and say nothing about speech latency.
+## Connect AmphionLive-1.0
 
-## Stream a voice command
-
-1. On a GPU machine, follow the [serving quickstart](../../model_serving/README.md)
-   through environment and checkpoint setup. From `model_serving/` in that
-   environment, start a single-session server with built-in user captions enabled.
+1. In the separate GPU environment, follow the [serving quickstart](../../model_serving/README.md)
+   through checkpoint and environment setup. From `model_serving/` with
+   `CKPT` set, start the model with its built-in captions enabled.
 
    ```bash
    python -m amphionlive1.server --checkpoint "$CKPT" --user-asr --no-idle-pause --port 8765
    ```
 
-2. Wait for the listening message. If the server is remote, use the SSH tunnel
-   described in the quickstart. Prepare your own mono 16 kHz PCM16 WAV.
-   Try “向右转” (turn right), a short silence, then “不对，改成向左转”
-   (change to a left turn). Start with about four seconds between phrases.
-   The timing of the intervention depends on inference speed.
+2. Wait for the listening message. For a remote model use the SSH tunnel
+   in the quickstart. The gateway connects to `ws://127.0.0.1:8765` by
+   default. To change the endpoint, restart `python voice/server.py` with
+   `--server` and a trusted WebSocket URL. The web server only binds to
+   loopback. One browser at a time can use the model.
+3. Choose **系统默认麦克风** (default) or **XVF3800** (requires the
+   BRIDGE I2S Slave 16k device). Click **开启麦克风** and grant permission.
+   Wait for **已连接 · 持续监听**. Audio streams to the configured model.
+   Use headphones to avoid feedback. **声音关** mutes replies.
+4. Alternatively expand **语音文件测试** and choose your own short WAV,
+   then click **发送 WAV**. Use mono audio up to 60 seconds and 12 MB.
+   The browser uses the first channel and resamples to 16 kHz.
+   Click **停止并断开** to stop and end either session.
 
-3. In the client shell from the previous section, run
-
-   ```bash
-   python go2.py --sim-root "$SIM" --wav command.wav --server ws://127.0.0.1:8765
-   ```
-
-The client sends 80 ms frames, including 0.8 s of leading silence and a 12 s
-tail. It prints final captions, replies and motion events. It discards reply
-audio. A spoken acknowledgement alone does not establish that a move ran.
-Check for `right -> moving`, `pause -> paused`, `left -> moving` and
-`reached` alongside the pose. Wait for the server to release the session
-before starting another file.
-
-## How the controller interprets speech
-
-| Example utterance | Simulated effect |
+| Say | Watch for |
 | --- | --- |
-| 向右转 / 向左转 | Set a relative 90° turn from the measured heading. |
-| 再一点 | Set a 30° turn in the last turn direction from the current heading. |
-| 前进 / 后退 | Walk 1 m forward or 0.5 m back along the starting heading. |
-| 暂停 / 继续 | Hold at zero commanded velocity or resume the saved target. |
-| 停下 | Request zero velocity and forget the target and turn direction. |
+| 往前走 → 慢一点 → 停下 | Walk forward, reduce speed during motion, then cancel. |
+| 向右转 → 不对，改成向左转 | Interrupt a 90° right turn and turn left from the current heading. |
+| 向右转 → 再一点 | Request another 30° from the measured heading in the same direction. |
+| 暂停 → 继续 | Hold the current task, then resume the saved target. |
 
-- A move requires a matching final `user.text` and a `delegate` task or
-  interrupt within six seconds. A tool call received during a partial caption
-  can wait for its final text. The example uses the server's own caption stream.
-- Partial cues such as “停” and “不对” can pause a move before confirmation.
-  A stop or cancellation can clear it independently. An unmatched correction
-  can leave the robot paused. See [motion.py](motion.py) for the small vocabulary
-  and caption spelling variants. Free-form distances and angles are unsupported.
-- The loop advances physics in 2 ms steps against a monotonic clock. It aborts
-  if physics falls over 500 ms behind. Each start or resume has a 12 s timeout.
-  Completion uses a heading tolerance of 0.025 rad or a projected distance
-  tolerance of 0.03 m. A stop requests zero velocity and the simulated body
-  may still settle. The client exits when the audio tail ends even if a move
-  is unfinished.
+## What runs where
 
-## Checks and dependencies
+- The [audio worklet](web/src/go2Frames.js) and [browser client](web/src/go2Voice.js)
+  stream mono PCM16 in 80 ms frames over the same-origin `/go2-voice` socket
+  and play the model's 48 kHz replies.
+- The [gateway](voice/gateway.py) receives streaming captions and delegate calls
+  from one model session. Partial corrections can pause motion early. A delegate
+  is required to start movement. The [Chinese rules](voice/knowledge.json)
+  and [parser](voice/knowledge.py) handle defaults, units and corrections.
+- The [motion driver](web/src/go2VoiceDrive.js) resolves relative commands using
+  [measured pose and task context](web/src/go2VoiceContext.js). Watch **委托**
+  (tool request), **运动** (action) and **实测** (velocity). A spoken reply
+  alone does not confirm movement or completion.
+- Keyboard takeover, loss of focus or disconnection cancels voice control.
+  A stop clears the goal. The body can still settle. If the simulation falls
+  behind wall time, use **停止并重新计时** and reconnect. **出声先暂停** is an
+  optional local sound-level hold. Noise may trigger it.
+- This is simulation only. Speech timing and recognition vary. No real robot,
+  deployment credentials, recorded user audio or model weights are included.
 
-Run the routing and motion tests with only the Python standard library.
+## Checks
+
+From this directory with the web environment activated, run
 
 ```bash
-python -m unittest discover -s tests
+python -m unittest discover -s voice
+(cd .runtime && npm test)
 ```
 
-Tested headlessly on Linux x86-64 with Python 3.11, the simulator commit above
-and the versions in [requirements.txt](requirements.txt). Voice checks used
-synthesized Mandarin WAVs and a running AmphionLive-1.0 server whose
-[server.py](https://github.com/AmphionTeam/AmphionLive/blob/d98314c45a33204ba4e39a657af34abb2f644861/model_serving/amphionlive1/server.py)
-matched the linked revision. The exact model weights are external. These checks
-cover the simulated control path only. Live microphone input, the optional
-viewer and physical robots were outside the test.
+With the web server running, the optional browser smoke test uses Playwright
+from the simulator lockfile. Use `CHROME_PATH` for an existing local Chrome or
+install the matching Chromium first.
+
+```bash
+(cd .runtime && npx playwright install chromium && node tests/go2-browser.mjs)
+```
+
+The smoke test checks House 186, the voice panel, a finite pose and local stop.
+It does not open the microphone. For a voice check, use the utterances above
+and inspect the action and pose. The Node tests also exercise the motion
+driver with MuJoCo WASM. See [upstream notices](licenses/NOTICE) for attribution.
+
+## Optional Python client
+
+The independent native client uses a flat scene, a smaller vocabulary and
+text replies. It can reuse the simulator checkout. In a Python 3.11 environment
+run the following from this directory.
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python go2.py --sim-root .runtime --demo
+# With the model running and a mono 16 kHz PCM16 WAV
+python go2.py --sim-root .runtime --wav command.wav
+```
+
+Add `--viewer` for the native viewer. The trace below shows the scripted
+`--demo` run. The new left turn began at −46.2° and ended at +42.4°.
+The timestamps describe simulation playback only.
+
+![Measured heading during a scripted right turn, pause and left turn](heading.svg)
