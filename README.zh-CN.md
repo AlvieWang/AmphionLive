@@ -20,6 +20,12 @@
 AmphionLive 是 [Amphion][amphion-link]（开源音频、音乐与语音生成工具包）的一部分。
 -->
 
+**Go2 语音控制仿真** · “向右转。” → “不对，改成向左转。”
+
+[<img src="examples/embodied_go2/go2-web.webp" width="640" alt="Go2 网页原型，左侧为 Amphion Live 语音面板，中间为 MuJoCo 仿真，右侧为运动控制面板">](examples/embodied_go2/README.md)
+
+网页原型预览 · [运行 Python 示例](examples/embodied_go2/README.md)
+
 </div>
 
 <!--

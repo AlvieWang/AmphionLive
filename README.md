@@ -27,6 +27,12 @@ Unmute the video below to hear the demo.
 
 https://github.com/user-attachments/assets/015eff0a-51cc-449b-afa2-a86dda7dd1e7
 
+**Go2 in MuJoCo** · “Turn right.” → “Actually, turn left.”
+
+[<img src="examples/embodied_go2/go2-web.webp" width="640" alt="Go2 web prototype with the Amphion Live voice panel on the left and simulation controls on the right">](examples/embodied_go2/README.md)
+
+Web prototype preview · [Run the Python demo](examples/embodied_go2/README.md)
+
 </div>
 
 <!--

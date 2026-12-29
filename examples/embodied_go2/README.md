@@ -5,11 +5,13 @@ actually reached. This standalone Python example connects AmphionLive-1.0
 delegation to a local [Go2 simulator](https://github.com/syswonder/robot-unitree-go2-mujoco).
 It has no hardware interface. Maintained by [@AlvieWang](https://github.com/AlvieWang).
 
-![Measured yaw during the scripted right turn, pause and left turn](heading.svg)
+![Go2 in a room between the Amphion Live voice panel and the MuJoCo controls](go2-web.webp)
 
-One headless `--demo` run with scripted inputs. The left turn started at
-−46.2° and ended at +42.4°. The curve plots the base orientation in MuJoCo.
-The timestamps measure elapsed time in the demo and say nothing about speech latency.
+*Web prototype shown idle, before the voice session connects.* Try “向右转”
+(turn right), then “不对，改成向左转” (actually, turn left). The Python
+example below demonstrates the correction using a scripted run or streamed
+speech. The browser panels, microphone controls and room scene are separate
+from this example.
 
 ## Run the physics example
 
@@ -32,6 +34,12 @@ Look for `script: right`, `script: pause`, `script: left`, then `reached`.
 Each row includes x and y in metres and yaw in degrees. Add `--viewer`
 on a graphical desktop to watch the run (use `mjpython` on macOS).
 The headless path is enough to inspect the trajectory.
+
+![Measured yaw during the scripted right turn, pause and left turn](heading.svg)
+
+One headless `--demo` run with scripted inputs. The left turn started at
+−46.2° and ended at +42.4°. The curve plots the base orientation in MuJoCo.
+The timestamps measure elapsed time in the demo and say nothing about speech latency.
 
 ## Stream a voice command
 
