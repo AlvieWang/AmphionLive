@@ -1,6 +1,10 @@
 # AmphionLive × Unitree Go2
 
-Talk to a Go2 running in MuJoCo in your browser. Say **“向右转”** (turn right),
+Deploy the MuJoCo simulator and voice gateway on your own computer. You can
+drive Go2 with the keyboard immediately after setup. For voice control,
+[connect your own AmphionLive server](#connect-amphionlive-10).
+
+Say **“向右转”** (turn right),
 then **“不对，改成向左转”** (actually, turn left) while it moves. Watch the
 voice panel on the left and the simulated robot in the middle. The right panel
 shows motion controls and simulation timing.
@@ -13,7 +17,8 @@ setup. The version here also offers a default microphone and WAV input.*
 ## Deploy the web simulator
 
 Use Git, Bash, Node.js 22 with npm, Python 3.11+ and a WebGL 2 browser.
-Start in a checkout of AmphionLive. The gateway reuses the
+Run the commands below from the root of an AmphionLive checkout that includes
+this example. Keep the repository layout intact. The gateway imports the
 [Fast-RUA delegation helper](../embodied_fast_rua/duplex_fastrua_bridge.py).
 No arm model or robot hardware is needed.
 
@@ -26,11 +31,23 @@ bash prepare.sh
 python voice/server.py
 ```
 
-The server listens only on loopback and prints the port assigned by the OS.
-For a fixed port, pass `--port` with an available port of your choice.
+Leave the terminal running. The gateway listens only on this computer and
+prints the port assigned to your instance. Open the local simulator in a
+browser on the same computer using that port. To choose a port yourself,
+pass `--port` to `voice/server.py`.
 
-The simulator starts in 住宅 186
-with the physical bridge disabled. The panels are in Chinese. Use W/S to move,
+To stop the gateway, press Ctrl+C. For subsequent launches, reuse the
+prepared runtime. From `examples/embodied_go2`, run
+
+```bash
+source .venv/bin/activate
+python voice/server.py
+```
+
+### Check the simulation
+
+The simulator starts in 住宅 186 with the physical bridge disabled.
+The panels are in Chinese. Use W/S to move,
 A/D to turn, Q/E to sidestep and Space to stop. These controls work without a
 speech model. Inspect pose and timing via `window.go2.state()`.
 
@@ -44,7 +61,7 @@ To rebuild after editing the web modules, stop the server and move
 
 ## Connect AmphionLive-1.0
 
-1. In the separate GPU environment, follow the [serving quickstart](../../model_serving/README.md)
+1. In your own GPU environment, follow the [serving quickstart](../../model_serving/README.md)
    through checkpoint and environment setup. From `model_serving/` with
    `CKPT` set, start the model with its built-in captions enabled.
 
